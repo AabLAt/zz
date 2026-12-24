@@ -1,0 +1,38 @@
+name: Build Green Lawn Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'GreenLawn_Unity_Starter_GitHub.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Unity project
+        run: |
+          unzip -o GreenLawn_Unity_Starter_GitHub.zip -d .
+          ls -la GreenLawn_Unity_Starter
+
+      - name: Build APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: GreenLawn_Unity_Starter
+          targetPlatform: Android
+          buildMethod: GreenLawnBuild.BuildAndroid
+          androidAppBundle: false
+          allowDirtyBuild: true
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GreenLawn-Android-APK
+          path: build/Android/**/*.apk 
